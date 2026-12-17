@@ -1,56 +1,58 @@
-# Sinir Ağlarıyla Döviz Kuru Tahmini
+# Exchange Rate Prediction with Neural Networks
 
-Euro/dolar ve euro/yen kurunun bir sonraki iş günündeki değerini iki farklı sinir ağıyla tahmin eden ve sonuçlarını karşılaştıran Python projesi.
+A Python project that predicts the next business day's EUR/USD and EUR/JPY rates with two different neural networks and compares their results.
 
-![Euro/dolar tahminleri](docs/usd-tahmin.png)
+![EUR/USD predictions](docs/usd-tahmin.png)
 
-![Euro/yen tahminleri](docs/jpy-tahmin.png)
+![EUR/JPY predictions](docs/jpy-tahmin.png)
 
-## Modeller
+Chart labels are in Turkish: *Gerçek kur* is the actual rate and *Geri yayılımlı ağ* is the feedforward network.
 
-| Model | Yapı |
+## Models
+
+| Model | Architecture |
 |---|---|
-| Geri yayılımlı ağ (BP) | 64 ve 32 nöronlu iki gizli katman |
-| LSTM | 64 ve 32 birimli iki LSTM katmanı |
+| Feedforward network trained with backpropagation (BP) | Two hidden layers with 64 and 32 neurons |
+| LSTM | Two LSTM layers with 64 and 32 units |
 
-İki model de günün kurunu alıp ertesi iş gününün kurunu tahmin eder. Ayrıca yen kurunun 5 iş günü sonra %0,5'ten fazla artıp artmayacağını tahmin eden bir sınıflandırma modeli var. Bu model hareketli ortalama, momentum, oynaklık ve geçmiş günlerin kurunu kullanır, sınıf dengesizliğini SMOTE ile azaltır.
+Both models take the current day's rate and predict the rate of the next business day. There is also a classification model that predicts whether the yen rate will rise by more than 0.5% after 5 business days. It uses moving averages, momentum, volatility and the rates of previous days, and reduces class imbalance with SMOTE.
 
-## Veri
+## Data
 
-Avrupa Merkez Bankası'nın (ECB) günlük referans kurları: 2 Ocak 2020 - 9 Mayıs 2025, her kur için 1.372 iş günü.
+Daily reference rates from the European Central Bank (ECB), 2 January 2020 to 9 May 2025, with 1,372 business days for each currency.
 
-## Sonuçlar
+## Results
 
-Son 275 iş günündeki ortalama hata. "Bugünün kuru" satırı, yarınki kuru bugünkü kurla aynı kabul eden basit yöntemdir ve karşılaştırma için eklenmiştir.
+Average percentage error over the last 275 business days. "Today's rate" is a simple baseline that assumes tomorrow's rate will be the same as today's.
 
-| Yöntem | Euro/dolar | Euro/yen |
+| Method | EUR/USD | EUR/JPY |
 |---|---|---|
-| Geri yayılımlı ağ | %0,33 | %0,51 |
-| LSTM | %0,33 | %0,82 |
-| Bugünün kuru | %0,33 | %0,50 |
+| Feedforward network | 0.33% | 0.51% |
+| LSTM | 0.33% | 0.82% |
+| Today's rate | 0.33% | 0.50% |
 
-Geri yayılımlı ağ ilk %80'lik bölümle, LSTM verinin tamamıyla eğitildi.
+The feedforward network was trained on the first 80% of the data, the LSTM on all of it.
 
-## Dosyalar
+## Files
 
-| Dosya | Ne yapar? |
+| File | Purpose |
 |---|---|
-| `main.py` | Modelleri eğitir, karşılaştırır ve grafikleri çizer |
-| `models/bp_model.py` | Geri yayılımlı ağ |
+| `main.py` | Trains and compares the models, draws the charts |
+| `models/bp_model.py` | Feedforward network |
 | `models/advanced_model.py` | LSTM |
-| `models/*.keras` | Eğitilmiş modeller |
-| `utils/preprocessing.py` | Veri hazırlığı ve 5 günlük sınıflandırma modeli |
-| `dataset/` | Kur verileri |
+| `models/*.keras` | Trained models |
+| `utils/preprocessing.py` | Data preparation and the 5-day classification model |
+| `dataset/` | Exchange rate data |
 
-## Kullanılan teknolojiler
+## Technologies
 
 Python, TensorFlow/Keras, scikit-learn, imbalanced-learn, Pandas, NumPy, Matplotlib
 
-## Çalıştırma
+## Running the project
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
 
-Grafikler sırayla açılır, program her grafik penceresi kapatılınca devam eder.
+The charts open one after another. Close each chart window to continue.
